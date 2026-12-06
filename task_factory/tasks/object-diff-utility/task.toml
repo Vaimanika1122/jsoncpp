@@ -1,0 +1,3 @@
+name = "object-diff-utility"
+description = "Add shallow object difference utility"
+base_commit = "f6e5c9567d68b754186c858368c3110a6838b0ee"

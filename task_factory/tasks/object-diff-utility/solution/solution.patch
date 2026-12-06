@@ -1,0 +1,36 @@
+diff --git a/include/json/value_diff.h b/include/json/value_diff.h
+new file mode 100644
+--- /dev/null
++++ b/include/json/value_diff.h
+@@ -0,0 +1,31 @@
++#ifndef JSON_VALUE_DIFF_H_INCLUDED
++#define JSON_VALUE_DIFF_H_INCLUDED
++#include <json/value.h>
++namespace Json {
++/** Describe top-level differences from before to after.
++ * Returns object-valued added, removed, and changed members.
++ * Nested values are compared as complete Json::Value trees.
++ */
++inline Value diffObjects(const Value& before, const Value& after) {
++  JSON_ASSERT(before.isObject());
++  JSON_ASSERT(after.isObject());
++  Value result(objectValue);
++  result["added"] = Value(objectValue);
++  result["removed"] = Value(objectValue);
++  result["changed"] = Value(objectValue);
++  for (ValueConstIterator it = after.begin(); it != after.end(); ++it) {
++    const String key = it.name();
++    if (!before.isMember(key))
++      result["added"][key] = *it;
++    else if (before[key] != *it)
++      result["changed"][key] = *it;
++  }
++  for (ValueConstIterator it = before.begin(); it != before.end(); ++it) {
++    const String key = it.name();
++    if (!after.isMember(key))
++      result["removed"][key] = *it;
++  }
++  return result;
++}
++}
++#endif
