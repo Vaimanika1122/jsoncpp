@@ -104,3 +104,22 @@ jobs:
           path: validation-output/${{ matrix.task }}-${{ matrix.agent }}/
           if-no-files-found: warn
           retention-days: 30
+
+  factory-smoke-test:
+    name: Clean-checkout factory smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Export task packages
+        run: python task_factory/export_manifest.py --tasks-dir task_factory/tasks --output /tmp/jsoncpp-tasks.json
+      - name: Prepare pinned upstream checkout
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/open-source-parsers/jsoncpp.git /tmp/jsoncpp-base
+          git -C /tmp/jsoncpp-base checkout --detach 93acc7b155048f1a66c43235cc205519f1e7a6ea
+      - name: Generate packages from clean checkout
+        run: python task_factory/factory.py generate --repo /tmp/jsoncpp-base --manifest /tmp/jsoncpp-tasks.json --output /tmp/generated-harbor-tasks
+      - name: Verify generated packages and patches
+        run: python task_factory/verify_packages.py --repo /tmp/jsoncpp-base --tasks-dir /tmp/generated-harbor-tasks
