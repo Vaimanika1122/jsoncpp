@@ -1,0 +1,17 @@
+{
+  "base_commit": "0000000000000000000000000000000000000000",
+  "tasks": [
+    {
+      "id": "feature-one",
+      "title": "Example feature task",
+      "instruction": "Describe the new user-visible behavior and acceptance criteria.",
+      "patch": "diff --git a/example.cpp b/example.cpp\n...",
+      "files": {
+        "tests/fail_to_pass.json": "[\"tests/new_feature_test\"]\n",
+        "tests/pass_to_pass.json": "[\"tests/regression_test\"]\n",
+        "tests/run.sh": "#!/bin/sh\nset -eu\n# Build and run tests\n"
+      },
+      "dockerfile": "FROM ubuntu:24.04\n# Install pinned build dependencies\n"
+    }
+  ]
+}
