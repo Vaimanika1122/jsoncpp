@@ -1,0 +1,30 @@
+diff --git a/include/json/value_path.h b/include/json/value_path.h
+new file mode 100644
+--- /dev/null
++++ b/include/json/value_path.h
+@@ -0,0 +1,25 @@
++#ifndef JSON_VALUE_PATH_H_INCLUDED
++#define JSON_VALUE_PATH_H_INCLUDED
++#include <json/value.h>
++namespace Json {
++/** Find a value by a delimiter-separated object path. Empty path means root.
++ * Empty segments, missing members, and non-object traversal return nullptr.
++ * Array indexing is not supported.
++ */
++inline const Value* findByPath(const Value& root, const String& path, char separator = '.') {
++  if (path.empty()) return &root;
++  const Value* current = &root;
++  String::size_type start = 0;
++  while (start <= path.size()) {
++    const String::size_type end = path.find(separator, start);
++    const String segment = path.substr(start, end == String::npos ? String::npos : end-start);
++    if (segment.empty() || !current->isObject()) return nullptr;
++    current = current->find(segment);
++    if (!current) return nullptr;
++    if (end == String::npos) return current;
++    start = end + 1;
++  }
++  return nullptr;
++}
++}
++#endif

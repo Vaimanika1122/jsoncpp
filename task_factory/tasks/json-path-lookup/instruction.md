@@ -1,0 +1,1 @@
+Add json/value_path.h with Json::findByPath(root, path, separator='.'). Return a pointer to the referenced value, or nullptr if a segment is absent, empty, or traversal reaches a non-object. An empty path returns root. Array-index traversal is out of scope. Support a caller-selected separator and C++11.

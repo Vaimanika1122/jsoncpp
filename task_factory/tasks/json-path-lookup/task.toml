@@ -1,0 +1,3 @@
+name = "json-path-lookup"
+description = "Add dotted object-path lookup utility"
+base_commit = "f6e5c9567d68b754186c858368c3110a6838b0ee"
