@@ -1,10 +1,31 @@
-version = "1.0"
-base_commit = "93acc7b155048f1a66c43235cc205519f1e7a6ea"
+schema_version = "1.1"
+
+[task]
+name = "vaimanika1122/jsoncpp-object-diff-utility"
+description = "Add shallow object difference utility"
+authors = [{ name = "Task Factory" }]
+keywords = ["cpp", "jsoncpp", "feature-development"]
 
 [metadata]
-author_name = "Task Factory"
 difficulty = "medium"
-category = "programming"
-tags = ["cpp", "jsoncpp", "feature-development"]
+category = "feature_request"
+language = "cpp"
 repository_url = "https://github.com/open-source-parsers/jsoncpp"
+base_commit = "93acc7b155048f1a66c43235cc205519f1e7a6ea"
+base_commit_hash = "93acc7b155048f1a66c43235cc205519f1e7a6ea"
 license = "MIT"
+
+[environment]
+build_timeout_sec = 1200.0
+network_mode = "public"
+cpus = 2
+memory_mb = 4096
+storage_mb = 20480
+
+[agent]
+timeout_sec = 900.0
+network_mode = "no-network"
+
+[verifier]
+timeout_sec = 900.0
+network_mode = "no-network"
