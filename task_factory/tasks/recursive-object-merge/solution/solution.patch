@@ -1,0 +1,26 @@
+diff --git a/include/json/value_merge.h b/include/json/value_merge.h
+new file mode 100644
+--- /dev/null
++++ b/include/json/value_merge.h
+@@ -0,0 +1,21 @@
++#ifndef JSON_VALUE_MERGE_H_INCLUDED
++#define JSON_VALUE_MERGE_H_INCLUDED
++#include <json/value.h>
++namespace Json {
++/** Recursively merge source object members into target. Existing scalar/array
++ * values are replaced only when overwrite is true. Nested objects merge
++ * recursively in either mode. Both arguments must be objects.
++ */
++inline void mergeObjects(Value& target, const Value& source, bool overwrite = true) {
++  JSON_ASSERT(target.isObject());
++  JSON_ASSERT(source.isObject());
++  for (ValueConstIterator it = source.begin(); it != source.end(); ++it) {
++    const String key = it.name();
++    if (target.isMember(key) && target[key].isObject() && it->isObject())
++      mergeObjects(target[key], *it, overwrite);
++    else if (overwrite || !target.isMember(key))
++      target[key] = *it;
++  }
++}
++}
++#endif

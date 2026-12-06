@@ -1,0 +1,1 @@
+Add public header-only json/value_merge.h exposing Json::mergeObjects(target, source, overwrite=true). Recursively merge nested objects, preserve unrelated target members, replace existing scalar/array values only when overwrite is true, and retain existing scalar/array values when false. Both arguments must be objects. Keep the implementation C++11-compatible.
