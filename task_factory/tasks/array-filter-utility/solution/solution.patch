@@ -1,0 +1,22 @@
+diff --git a/include/json/value_filter.h b/include/json/value_filter.h
+new file mode 100644
+--- /dev/null
++++ b/include/json/value_filter.h
+@@ -0,0 +1,17 @@
++#ifndef JSON_VALUE_FILTER_H_INCLUDED
++#define JSON_VALUE_FILTER_H_INCLUDED
++#include <json/value.h>
++namespace Json {
++/** Return a new array containing elements accepted by predicate.
++ * The input must be an array; source order is preserved and input is unchanged.
++ */
++template <typename Predicate>
++Value filterArray(const Value& input, Predicate predicate) {
++  JSON_ASSERT(input.isArray());
++  Value result(arrayValue);
++  for (ValueConstIterator it = input.begin(); it != input.end(); ++it)
++    if (predicate(*it)) result.append(*it);
++  return result;
++}
++}
++#endif

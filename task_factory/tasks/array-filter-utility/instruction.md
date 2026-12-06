@@ -1,0 +1,1 @@
+Add json/value_filter.h with the C++11 template Json::filterArray(input, predicate). Require an array input, return a new array containing copies of elements for which the predicate returns true, preserve source order, and leave the input unchanged. Pass each element to the predicate as const Json::Value&.
