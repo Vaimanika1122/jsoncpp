@@ -2,10 +2,11 @@ diff --git a/include/json/value_flatten.h b/include/json/value_flatten.h
 new file mode 100644
 --- /dev/null
 +++ b/include/json/value_flatten.h
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,28 @@
 +#ifndef JSON_VALUE_FLATTEN_H_INCLUDED
 +#define JSON_VALUE_FLATTEN_H_INCLUDED
 +#include <json/value.h>
++#include <stdexcept>
 +namespace Json {
 +namespace detail {
 +inline void flattenObjectInto(const Value& input, const String& prefix,
@@ -21,8 +22,8 @@ new file mode 100644
 +}
 +}
 +inline Value flattenObject(const Value& input, const String& separator = ".") {
-+  JSON_ASSERT(input.isObject());
-+  JSON_ASSERT(!separator.empty());
++  if (!input.isObject()) throw std::invalid_argument("flattenObject requires an object");
++  if (separator.empty()) throw std::invalid_argument("flattenObject separator must not be empty");
 +  Value output(objectValue);
 +  detail::flattenObjectInto(input, String(), separator, output);
 +  return output;
