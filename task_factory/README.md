@@ -1,57 +1,47 @@
 # JSONCpp Coding Task Factory
 
-This fork is based on the eligible `open-source-parsers/jsoncpp` starter repository. The original upstream repository is not modified.
+This repository is a fork of the allowed Track 1 starter, `open-source-parsers/jsoncpp`. The upstream repository is unchanged.
 
-## Pinned starting point
+## Base revision
 
-All five tasks use this exact base commit:
+Every task package is pinned to the full upstream commit:
 
-`f6e5c9567d68b754186c858368c3110a6838b0ee`
+`93acc7b155048f1a66c43235cc205519f1e7a6ea`
 
-The branch head contains the task-factory tooling and task packages. The five oracle changes are supplied separately as patches so the no-op agent starts from the unmodified base and the oracle applies only the requested feature.
+Each Dockerfile checks out that commit into `/app`. The agent receives only the task instruction. The oracle applies `solution/solution.patch`; the verifier builds JsonCpp, runs its CTest regression suite, and compiles/runs the task's feature test.
 
-## Five feature task packages
+## Five task packages
 
-Each directory under `task_factory/tasks/` is a separate task package. It contains:
+- `recursive-object-merge` — recursively merge object trees with overwrite control
+- `json-path-lookup` — retrieve a value by a delimited object-member path
+- `array-filter-utility` — produce a filtered array from a predicate
+- `flatten-nested-object` — flatten nested objects into joined keys
+- `object-diff-utility` — report added, removed, and changed top-level members
 
-- `instruction.md`: requested new behavior and acceptance criteria
-- `solution/solution.patch`: oracle implementation patch
-- `tests/test_feature.cpp`: feature-specific C++ test
-- `tests/test_regression.cpp`: existing parser/writer behavior regression check
-- `tests/fail_to_pass.json` and `tests/pass_to_pass.json`: test group manifests
-- `tests/run.sh`: CMake build and test runner
-- `environment/Dockerfile`: Ubuntu 24.04 build environment
-- `task.toml`: task metadata and pinned `base_commit`
+Each folder under `task_factory/tasks/` contains `instruction.md`, `solution/solution.patch`, `solution/solve.sh`, `tests/test_feature.cpp`, `tests/test_regression.cpp`, `tests/fail_to_pass.json`, `tests/pass_to_pass.json`, `tests/test.sh`, `environment/Dockerfile`, and `task.toml`.
 
-Tasks:
-1. `recursive-object-merge`
-2. `json-path-lookup`
-3. `array-filter-utility`
-4. `flatten-nested-object`
-5. `object-diff-utility`
+## Tools and running
 
-## Task factory utility
-
-`factory.py` is a reusable manifest-driven packager. It requires a JSON manifest with exactly five fully authored tasks; it intentionally does not invent task requirements, tests, or oracle patches. `tasks.example.json` is a schema example, not a ready-to-run five-task manifest.
-
-Install Harbor using the hackathon-required version family:
+The factory utility is in `task_factory/factory.py`. Harbor is installed using the required version family:
 
 ```sh
-pip install "harbor==0.25.*"
+python -m pip install "harbor==0.25.*"
+docker info
 ```
 
-## Validation status and commands
-
-The repository packages and their Git metadata have been checked. Harbor execution and reward values have **not** yet been run from this environment. Do not report a task as validated until both commands complete successfully in Docker:
+Run the baseline and oracle validation for each task:
 
 ```sh
-harbor run -p task_factory/tasks/<task-id> -a nop -k 1 -o runs/<task-id>-nop --no-delete -y
-harbor run -p task_factory/tasks/<task-id> -a oracle -k 1 -o runs/<task-id>-oracle --no-delete -y
+harbor run -p task_factory/tasks/recursive-object-merge -a nop -k 1 -o runs/merge-nop --no-delete -y
+harbor run -p task_factory/tasks/recursive-object-merge -a oracle -k 1 -o runs/merge-oracle --no-delete -y
 ```
 
-Expected behavior for a correctly configured task:
-- `nop`: reward 0.0 because the feature test fails while regression checks pass
-- `oracle`: reward 1.0 because the oracle patch supplies the requested behavior and all tests pass
-- `null` reward: environment/harness failure requiring investigation
+Repeat with each task directory. Expected results are reward `0.0` for `nop` (feature test fails while the existing suite passes) and `1.0` for `oracle`. A null reward means an environment or harness failure.
 
-Keep tasks scoped to new feature behavior, not bug fixes. Do not claim Harbor reward validation until actual run output has been recorded.
+## Validation status
+
+The five task directories, their patch files, metadata, and required test assets are committed. **Harbor and Docker execution has not been run in this session**, so no reward values or successful build claims are reported. The local execution environment did not have Docker or Harbor installed, and GitHub cloning from that environment was blocked by DNS/network resolution. Run the commands above on a machine with Docker and Harbor before submission and preserve the run logs as validation evidence.
+
+## Submission items still needed
+
+The hackathon guide also asks for saved validation logs, a technical explanation, sample outputs, and an end-to-end walkthrough demo. Those are not represented as completed by this repository scaffold.
