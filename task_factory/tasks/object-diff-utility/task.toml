@@ -1,3 +1,10 @@
-name = "object-diff-utility"
-description = "Add shallow object difference utility"
-base_commit = "f6e5c9567d68b754186c858368c3110a6838b0ee"
+version = "1.0"
+base_commit = "93acc7b155048f1a66c43235cc205519f1e7a6ea"
+
+[metadata]
+author_name = "Task Factory"
+difficulty = "medium"
+category = "programming"
+tags = ["cpp", "jsoncpp", "feature-development"]
+repository_url = "https://github.com/open-source-parsers/jsoncpp"
+license = "MIT"
