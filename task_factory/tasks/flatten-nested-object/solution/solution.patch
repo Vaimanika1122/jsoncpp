@@ -2,7 +2,7 @@ diff --git a/include/json/value_flatten.h b/include/json/value_flatten.h
 new file mode 100644
 --- /dev/null
 +++ b/include/json/value_flatten.h
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,27 @@
 +#ifndef JSON_VALUE_FLATTEN_H_INCLUDED
 +#define JSON_VALUE_FLATTEN_H_INCLUDED
 +#include <json/value.h>
