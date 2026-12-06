@@ -1,49 +1,57 @@
-# Repository Task Factory
+# JSONCpp Coding Task Factory
 
-A small, repository-aware packager for Track 1 Coding Task Factory submissions.
+This fork is based on the eligible `open-source-parsers/jsoncpp` starter repository. The original upstream repository is not modified.
 
-The factory reads a Git checkout, verifies the pinned base commit, and turns a manifest of authored feature tasks into Harbor-compatible task directories. It deliberately does not invent feature requirements or silently synthesize solution patches: each task must provide its instruction, oracle patch, tests, runner, and Docker environment.
+## Pinned starting point
 
-## Requirements
+All five tasks use this exact base commit:
 
-- Python 3.10+
-- Git
-- Docker (for Harbor execution)
-- `pip install "harbor==0.25.*"`
+`f6e5c9567d68b754186c858368c3110a6838b0ee`
 
-## Generate
+The branch head contains the task-factory tooling and task packages. The five oracle changes are supplied separately as patches so the no-op agent starts from the unmodified base and the oracle applies only the requested feature.
 
-From the repository root:
+## Five feature task packages
+
+Each directory under `task_factory/tasks/` is a separate task package. It contains:
+
+- `instruction.md`: requested new behavior and acceptance criteria
+- `solution/solution.patch`: oracle implementation patch
+- `tests/test_feature.cpp`: feature-specific C++ test
+- `tests/test_regression.cpp`: existing parser/writer behavior regression check
+- `tests/fail_to_pass.json` and `tests/pass_to_pass.json`: test group manifests
+- `tests/run.sh`: CMake build and test runner
+- `environment/Dockerfile`: Ubuntu 24.04 build environment
+- `task.toml`: task metadata and pinned `base_commit`
+
+Tasks:
+1. `recursive-object-merge`
+2. `json-path-lookup`
+3. `array-filter-utility`
+4. `flatten-nested-object`
+5. `object-diff-utility`
+
+## Task factory utility
+
+`factory.py` is a reusable manifest-driven packager. It requires a JSON manifest with exactly five fully authored tasks; it intentionally does not invent task requirements, tests, or oracle patches. `tasks.example.json` is a schema example, not a ready-to-run five-task manifest.
+
+Install Harbor using the hackathon-required version family:
 
 ```sh
-python3 task_factory/factory.py generate \
-  --repo . \
-  --manifest task_factory/tasks.json \
-  --output generated_tasks
+pip install "harbor==0.25.*"
 ```
 
-The manifest must pin a full 40-character commit SHA and contain exactly five distinct tasks. Each task supplies a unified Git patch and the complete contents of its package files. Required package files are:
+## Validation status and commands
 
-- `instruction.md`
-- `solution/solution.patch`
-- `tests/fail_to_pass.json`
-- `tests/pass_to_pass.json`
-- `tests/run.sh`
-- `environment/Dockerfile`
-
-Additional test sources may be included under `tests/`. The factory writes `task.toml` with the pinned `base_commit`.
-
-## Validate
-
-The factory performs structural validation and checks every solution patch with `git apply --check` against the pinned checkout. It does not claim that Harbor execution passed; run the generated tasks separately:
+The repository packages and their Git metadata have been checked. Harbor execution and reward values have **not** yet been run from this environment. Do not report a task as validated until both commands complete successfully in Docker:
 
 ```sh
-harbor run -p generated_tasks/<task-id> -a nop -k 1 -o runs/<task-id>-nop --no-delete -y
-harbor run -p generated_tasks/<task-id> -a oracle -k 1 -o runs/<task-id>-oracle --no-delete -y
+harbor run -p task_factory/tasks/<task-id> -a nop -k 1 -o runs/<task-id>-nop --no-delete -y
+harbor run -p task_factory/tasks/<task-id> -a oracle -k 1 -o runs/<task-id>-oracle --no-delete -y
 ```
 
-Expected outcomes for a correctly authored task are reward 0.0 for `nop` (new feature tests fail while regression tests pass) and 1.0 for `oracle`. A null reward indicates an environment or harness failure and must be investigated.
+Expected behavior for a correctly configured task:
+- `nop`: reward 0.0 because the feature test fails while regression checks pass
+- `oracle`: reward 1.0 because the oracle patch supplies the requested behavior and all tests pass
+- `null` reward: environment/harness failure requiring investigation
 
-## Manifest format
-
-See `tasks.example.json`. Paths are relative to each task package and contents are UTF-8 strings. Keep feature tasks genuinely distinct and scoped to new behavior; do not submit bug fixes as feature tasks.
+Keep tasks scoped to new feature behavior, not bug fixes. Do not claim Harbor reward validation until actual run output has been recorded.
