@@ -1,0 +1,1 @@
+Add json/value_flatten.h exposing Json::flattenObject(input, separator="."). Return a new object with nested object keys joined by the separator. Arrays and scalar values remain leaves. Preserve empty nested objects as empty-object leaves. The input must be an object and the separator must not be empty. Do not mutate the source.

@@ -1,0 +1,31 @@
+diff --git a/include/json/value_flatten.h b/include/json/value_flatten.h
+new file mode 100644
+--- /dev/null
++++ b/include/json/value_flatten.h
+@@ -0,0 +1,27 @@
++#ifndef JSON_VALUE_FLATTEN_H_INCLUDED
++#define JSON_VALUE_FLATTEN_H_INCLUDED
++#include <json/value.h>
++namespace Json {
++namespace detail {
++inline void flattenObjectInto(const Value& input, const String& prefix,
++                              const String& separator, Value& output) {
++  for (ValueConstIterator it = input.begin(); it != input.end(); ++it) {
++    const String key = it.name();
++    const String path = prefix.empty() ? key : prefix + separator + key;
++    if (it->isObject() && !it->empty())
++      flattenObjectInto(*it, path, separator, output);
++    else
++      output[path] = *it;
++  }
++}
++}
++inline Value flattenObject(const Value& input, const String& separator = ".") {
++  JSON_ASSERT(input.isObject());
++  JSON_ASSERT(!separator.empty());
++  Value output(objectValue);
++  detail::flattenObjectInto(input, String(), separator, output);
++  return output;
++}
++}
++#endif
