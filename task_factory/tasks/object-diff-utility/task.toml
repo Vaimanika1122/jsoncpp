@@ -1,5 +1,4 @@
 schema_version = "1.1"
-base_commit = "93acc7b155048f1a66c43235cc205519f1e7a6ea"
 
 [task]
 name = "vaimanika1122/jsoncpp-object-diff-utility"
@@ -12,7 +11,7 @@ difficulty = "medium"
 category = "feature_request"
 language = "cpp"
 repository_url = "https://github.com/open-source-parsers/jsoncpp"
-base_commit_hash = "93acc7b155048f1a66c43235cc205519f1e7a6ea"
+base_commit = "93acc7b155048f1a66c43235cc205519f1e7a6ea"
 license = "MIT"
 
 [environment]
@@ -24,7 +23,6 @@ storage_mb = 20480
 
 [agent]
 timeout_sec = 900.0
-network_mode = "no-network"
 
 [verifier]
 timeout_sec = 900.0

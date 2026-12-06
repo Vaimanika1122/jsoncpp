@@ -1,0 +1,106 @@
+name: Harbor task validation
+
+on:
+  push:
+    branches:
+      - task-factory/initial-implementation
+    paths:
+      - "task_factory/**"
+      - ".github/workflows/harbor-task-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: ${{ matrix.task }} / ${{ matrix.agent }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task:
+          - array-filter-utility
+          - flatten-nested-object
+          - json-path-lookup
+          - object-diff-utility
+          - recursive-object-merge
+        agent: [nop, oracle]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Harbor
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "harbor==0.25.*"
+      - name: Check Docker
+        run: docker info
+      - name: Validate task package structure
+        run: |
+          test -f "task_factory/tasks/${{ matrix.task }}/task.toml"
+          test -f "task_factory/tasks/${{ matrix.task }}/instruction.md"
+          test -f "task_factory/tasks/${{ matrix.task }}/environment/Dockerfile"
+          test -x "task_factory/tasks/${{ matrix.task }}/tests/test.sh"
+          test -x "task_factory/tasks/${{ matrix.task }}/solution/solve.sh"
+      - name: Run Harbor trial
+        shell: bash
+        run: |
+          set -o pipefail
+          TASK="task_factory/tasks/${{ matrix.task }}"
+          OUT="validation-output/${{ matrix.task }}-${{ matrix.agent }}"
+          mkdir -p "$OUT"
+          harbor run -p "$TASK" -a "${{ matrix.agent }}" -k 1 -o "$OUT" --no-delete -y 2>&1 | tee "$OUT/harbor.log"
+      - name: Assert expected reward and save summary
+        if: always()
+        env:
+          TASK_ID: ${{ matrix.task }}
+          AGENT_NAME: ${{ matrix.agent }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, sys
+          root = pathlib.Path("validation-output") / f"{os.environ['TASK_ID']}-{os.environ['AGENT_NAME']}"
+          expected = 0.0 if os.environ["AGENT_NAME"] == "nop" else 1.0
+          found = []
+          for p in root.rglob("reward.txt"):
+              try: found.append(float(p.read_text().strip()))
+              except Exception: pass
+          if not found:
+              for p in root.rglob("result.json"):
+                  try:
+                      data = json.loads(p.read_text())
+                  except Exception:
+                      continue
+                  def walk(x):
+                      if isinstance(x, dict):
+                          for k, v in x.items():
+                              if k == "reward" and isinstance(v, (int, float)): found.append(float(v))
+                              walk(v)
+                      elif isinstance(x, list):
+                          for v in x: walk(v)
+                  walk(data)
+          status = "PASS" if found and all(abs(x-expected) < 1e-9 for x in found) else "FAIL"
+          summary = {
+              "task": os.environ["TASK_ID"],
+              "agent": os.environ["AGENT_NAME"],
+              "expected_reward": expected,
+              "observed_rewards": found,
+              "status": status,
+              "note": "No reward artifact found" if not found else ""
+          }
+          root.mkdir(parents=True, exist_ok=True)
+          (root / "validation-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          print(json.dumps(summary, indent=2))
+          if status != "PASS": sys.exit(1)
+          PY
+      - name: Upload validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harbor-${{ matrix.task }}-${{ matrix.agent }}
+          path: validation-output/${{ matrix.task }}-${{ matrix.agent }}/
+          if-no-files-found: warn
+          retention-days: 30

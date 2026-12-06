@@ -1,5 +1,5 @@
 {
-  "base_commit": "0000000000000000000000000000000000000000",
+  "base_commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
   "tasks": [
     {
       "id": "feature-one",
@@ -7,11 +7,13 @@
       "instruction": "Describe the new user-visible behavior and acceptance criteria.",
       "patch": "diff --git a/example.cpp b/example.cpp\n...",
       "files": {
-        "tests/fail_to_pass.json": "[\"tests/new_feature_test\"]\n",
-        "tests/pass_to_pass.json": "[\"tests/regression_test\"]\n",
-        "tests/run.sh": "#!/bin/sh\nset -eu\n# Build and run tests\n"
+        "tests/fail_to_pass.json": "[\"tests/test_feature.cpp\"]\n",
+        "tests/pass_to_pass.json": "[\"tests/test_regression.cpp\"]\n",
+        "tests/test_feature.cpp": "// Feature acceptance test source goes here\n",
+        "tests/test_regression.cpp": "// Regression test source goes here\n",
+        "tests/test.sh": "#!/bin/bash\nset -euo pipefail\nmkdir -p /logs/verifier\n# Compile and run tests; always write reward.txt\n"
       },
-      "dockerfile": "FROM ubuntu:24.04\n# Install pinned build dependencies\n"
+      "dockerfile": "FROM ubuntu:24.04\nRUN apt-get update && apt-get install -y build-essential cmake git\nWORKDIR /app\n"
     }
   ]
 }

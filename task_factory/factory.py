@@ -17,6 +17,7 @@ REQUIRED_FILES = {
     "tests/pass_to_pass.json",
     "tests/test_feature.cpp",
     "tests/test_regression.cpp",
+    "tests/test.sh",
 }
 TASK_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,47}$")
 
